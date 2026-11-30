@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صيّاد اليوزرات</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d32;--line:#2a3654;--text:#f3f6ff;--muted:#a9b5d1;--accent:#8b9cff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1020,#121a2e);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);padding:20px}
+main{max-width:760px;margin:auto}.head{padding:22px 0}.head h1{margin:0 0 8px;font-size:28px}.head p{color:var(--muted);margin:0}
+.panel{background:rgba(21,29,50,.95);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+label{display:block;color:var(--muted);font-size:14px;margin:0 0 7px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+select,input{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0e1528;color:var(--text);font-size:16px}
+button{border:0;border-radius:11px;padding:12px 15px;background:var(--accent);color:#0b1020;font-weight:750;font-size:15px;cursor:pointer}
+button.secondary{background:#263451;color:var(--text);border:1px solid #3a4a6c}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.note{font-size:13px;color:var(--muted);line-height:1.7;margin-top:12px}
+#results{display:grid;gap:9px}.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:#0e1528;border:1px solid var(--line);border-radius:12px;direction:ltr}.name{font-family:ui-monospace,monospace;font-size:17px;overflow-wrap:anywhere}.item .btns{display:flex;gap:7px;flex-shrink:0}.item button{padding:8px 10px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(max-width:520px){body{padding:12px}.controls{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}.item .btns{width:100%}.item button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<header class="head">
+<h1>🎯 صيّاد اليوزرات</h1>
+<p>مولّد يوزرات لسناب شات وتيك توك — جرّب أنماط قصيرة ومميزة.</p>
+</header>
+<section class="panel">
+<div class="controls">
+<div><label for="platform">المنصة</label><select id="platform"><option value="both">سناب + تيك توك</option><option value="snap">سناب شات</option><option value="tiktok">تيك توك</option></select></div>
+<div><label for="length">طول اليوزر</label><select id="length"><option value="4">4 خانات</option><option value="5" selected>5 خانات</option><option value="6">6 خانات</option><option value="7">7 خانات</option></select></div>
+<div><label for="style">النمط</label><select id="style"><option value="mix">مزيج حروف وأرقام</option><option value="letters">حروف فقط</option><option value="digits">حروف + رقم</option><option value="underscore">حروف مع _</option></select></div>
+<div><label for="starts">يبدأ بـ (اختياري)</label><input id="starts" maxlength="5" placeholder="مثلاً: ab"></div>
+</div>
+<div class="actions"><button id="generate">اصطد يوزرات</button><button class="secondary" id="clear">مسح النتائج</button></div>
+<p class="note">هذه الأداة تولّد اقتراحات محليًا ولا تسجّل دخولك ولا تتحقق آليًا من التوفر. استخدم «افتح للتحقق» ثم تأكد من داخل التطبيق؛ فتح صفحة الحساب وحده لا يثبت أن اليوزر متاح.</p>
+</section>
+<section class="panel">
+<h2 style="font-size:18px;margin-top:0">النتائج <span id="count" style="color:var(--muted);font-size:14px"></span></h2>
+<div id="results"><p class="note">جاري تجهيز اقتراحات...</p></div>
+</section>
+<footer>استخدم الأداة باعتدال، ولا تشارك كلمة مرورك أو رمز التحقق مع أي موقع.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const alphabet='abcdefghijklmnopqrstuvwxyz';
+const digits='0123456789';
+let results=[];
+function random(chars){return chars[Math.floor(Math.random()*chars.length)]}
+function makeName(n,style,prefix){
+  let s=prefix.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,n);
+  const remain=n-s.length;
+  if(style==='letters'){for(let i=0;i<remain;i++)s+=random(alphabet)}
+  else if(style==='digits'){for(let i=0;i<remain;i++)s+=random(i===remain-1?digits:alphabet)}
+  else if(style==='underscore'&&remain>=2){
+    for(let i=0;i<remain-1;i++)s+=random(alphabet);
+    s+='_';
+  }else{
+    const chars=alphabet+digits;
+    for(let i=0;i<remain;i++)s+=random(chars);
+  }
+  return s;
+}
+function generate(){
+  const n=+$('length').value, style=$('style').value, prefix=$('starts').value;
+  results=[];const seen=new Set();
+  for(let i=0;i<60&&results.length<25;i++){
+    const x=makeName(n,style,prefix);
+    if(x.length===n&&!seen.has(x)){seen.add(x);results.push(x)}
+  }
+  render();
+}
+function profileUrl(name,platform){
+  if(platform==='snap')return 'https://www.snapchat.com/add/'+encodeURIComponent(name);
+  return 'https://www.tiktok.com/@'+encodeURIComponent(name);
+}
+function render(){
+  $('count').textContent=results.length?'('+results.length+')':'';
+  const root=$('results');root.innerHTML='';
+  if(!results.length){root.innerHTML='<p class="note">ما فيه نتائج. جرّب بادئة أقصر.</p>';return}
+  results.forEach(name=>{
+    const row=document.createElement('div');row.className='item';
+    const label=document.createElement('span');label.className='name';label.textContent=name;
+    const btns=document.createElement('div');btns.className='btns';
+    const copy=document.createElement('button');copy.className='secondary';copy.textContent='نسخ';
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(name);copy.textContent='تم النسخ';setTimeout(()=>copy.textContent='نسخ',1000)}catch{prompt('انسخ اليوزر:',name)}};
+    const check=document.createElement('button');check.textContent='افتح للتحقق';
+    check.onclick=()=>{
+      const p=$('platform').value;
+      const chosen=p==='snap'?'snap':'tiktok';
+      const url=profileUrl(name,chosen);
+      window.location.href=url;
+    };
+    btns.append(copy,check);row.append(label,btns);root.append(row);
+  });
+}
+$('generate').addEventListener('click',generate);
+$('clear').addEventListener('click',()=>{results=[];render()});
+// Populate on load so the page is visibly working immediately.
+window.addEventListener('DOMContentLoaded',generate);
+</script>
+</body>
+</html>
